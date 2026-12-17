@@ -273,6 +273,8 @@
     display:inline-flex;align-items:center;justify-content:center;
     background:rgba(232,182,76,.16);color:var(--gold-hell);font-weight:700;font-size:.92rem;
   }
+  .volleyball-info{margin:0 0 10px;line-height:1.5}
+  .volleyball-teamd{margin:0 0 4px;font-weight:700}
   .leer{margin-top:16px;padding:18px 8px 6px;text-align:center;color:var(--text-leise);
     border-top:1px solid rgba(195,203,230,.16)}
   .listen-status{
@@ -802,8 +804,44 @@
   var listenGeladen = false;
   var listenLaedt = null;
 
+  /* Volleyball: Teams A, B und C sind geschlossen (Auslosung 17.12.2026).
+     Sichtbar ist nur Team D (Herr Toth, Herr Wörle und neue Anmeldungen).
+     Die übrigen Spieler bleiben in der Datenbank gespeichert. */
+  var VOLLEYBALL_VERBORGEN = ["Herr Kowalsky", "Herr Qaid", "Herr Deutmarg", "Herr Wörne",
+    "Herr Bablakov", "Herr Stiehler", "Herr Kohment", "Herr Putz", "Herr LANG",
+    "Herr Zatezic", "Herr Kirsten", "Herr Balija", "Herr Markaj", "Herr Dobroschke",
+    "Herr Staib", "Herr Saddam", "Herr Frey"];
+
   function listeRendern(event, namen) {
     var behaelter = document.getElementById("liste-" + event.schluessel);
+    if (event.schluessel === "volleyball") {
+      var teamD = namen.filter(function (name) { return VOLLEYBALL_VERBORGEN.indexOf(name) === -1; });
+      var frei = Math.max(0, 6 - teamD.length);
+      var reserve = Math.max(0, Math.min(4, teamD.length - 6));
+      document.getElementById("anzahl-volleyball").textContent = String(teamD.length);
+      behaelter.textContent = "";
+      var info = document.createElement("p");
+      info.className = "volleyball-info";
+      info.textContent = "Die Teams A, B und C sind bereits geschlossen – sie werden heute (17.12.2026) ausgelost. " +
+        "Herr Toth und Herr Wörle bilden das neue Team D. Anmeldungen sind bis 27.12.2026 möglich – " +
+        (frei > 0
+          ? "für Team D sind noch " + frei + (frei === 1 ? " Platz" : " Plätze") + " frei, danach 4 Plätze als Reserve."
+          : "Team D ist voll; es sind noch " + (4 - reserve) + " Reserve-Plätze frei.") +
+        " Team D soll 6 Spieler haben.";
+      behaelter.appendChild(info);
+      var titel = document.createElement("p");
+      titel.className = "volleyball-teamd";
+      titel.textContent = "Team D:";
+      behaelter.appendChild(titel);
+      var olD = document.createElement("ol");
+      teamD.forEach(function (name, idx) {
+        var li = document.createElement("li");
+        li.textContent = name + (idx >= 6 ? " (Reserve)" : "");
+        olD.appendChild(li);
+      });
+      behaelter.appendChild(olD);
+      return;
+    }
     document.getElementById("anzahl-" + event.schluessel).textContent = String(namen.length);
     behaelter.textContent = "";
     if (!namen.length) {
